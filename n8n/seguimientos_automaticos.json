@@ -1,0 +1,71 @@
+{
+  "id": "AVSeguimientos01",
+  "name": "Agente de Ventas - Seguimientos automáticos",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "minutes", "minutesInterval": 15 }] }
+      },
+      "id": "b1f0c2a4-0001-4a5e-9a10-000000000001",
+      "name": "Cada 15 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/automatizacion/seguimientos/ejecutar",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Origen", "value": "n8n" }] },
+        "options": {}
+      },
+      "id": "b1f0c2a4-0002-4a5e-9a10-000000000002",
+      "name": "Ejecutar seguimientos vencidos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+          "conditions": [
+            {
+              "id": "c0000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.procesados }}",
+              "rightValue": 0,
+              "operator": { "type": "number", "operation": "gt" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1f0c2a4-0003-4a5e-9a10-000000000003",
+      "name": "¿Hubo envíos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "detalle",
+        "options": {}
+      },
+      "id": "b1f0c2a4-0004-4a5e-9a10-000000000004",
+      "name": "Mensajes enviados",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [720, -80]
+    }
+  ],
+  "connections": {
+    "Cada 15 minutos": { "main": [[{ "node": "Ejecutar seguimientos vencidos", "type": "main", "index": 0 }]] },
+    "Ejecutar seguimientos vencidos": { "main": [[{ "node": "¿Hubo envíos?", "type": "main", "index": 0 }]] },
+    "¿Hubo envíos?": { "main": [[{ "node": "Mensajes enviados", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "America/Lima" },
+  "pinData": {}
+}

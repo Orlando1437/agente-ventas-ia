@@ -1,0 +1,9 @@
+# Para equipos SIN tarjeta NVIDIA (por ejemplo, una laptop sin GPU dedicada).
+# Quita la reserva de GPU de Ollama para que el sistema arranque igual. Úsalo así:
+#   docker compose -f docker-compose.yml -f docker-compose.sin-gpu.yml up -d
+# Sin GPU, Qwen3 14B responde muy lento: conviene un modelo más chico en .env
+# (OLLAMA_MODEL=qwen3:4b y OLLAMA_NOMBRE=Qwen3 4B (Ollama)). Si el modelo no responde,
+# el agente contesta con las reglas de negocio.
+services:
+  ollama:
+    deploy: !reset {}

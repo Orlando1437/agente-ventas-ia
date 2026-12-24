@@ -1,0 +1,17 @@
+.env
+*.env
+!.env.example
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Skills de diseño instaladas en el proyecto (de terceros, con un .exe de 22 MB)
+.claude/
+
+# Material de la tesis (Word, PDF, reportes y scripts de captura): no se publica antes de la
+# sustentación para no afectar la revisión antiplagio. Las capturas para el README están en docs/capturas.
+evidencias/

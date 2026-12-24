@@ -1,0 +1,54 @@
+{
+  "id": "AVWhatsApp000001",
+  "name": "Agente de Ventas - Mensaje entrante (WhatsApp / redes)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mensaje-entrante",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a2e0c2a4-0001-4a5e-9a10-000000000001",
+      "name": "Webhook mensaje entrante",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "5b0b6a8e-0d1c-4f5e-9a3b-7c2d1e0f9a11"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/agente/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mensaje: $json.body.mensaje, nombre: $json.body.nombre || '', telefono: $json.body.telefono || '', canal: $json.body.canal || 'WhatsApp', lead_id: $json.body.lead_id || null }) }}",
+        "options": {}
+      },
+      "id": "a2e0c2a4-0002-4a5e-9a10-000000000002",
+      "name": "Agente inteligente (API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ Object.assign({}, $json, { n8n_ejecucion: $execution.id, n8n_flujo: $workflow.id }) }}",
+        "options": {}
+      },
+      "id": "a2e0c2a4-0003-4a5e-9a10-000000000003",
+      "name": "Responder al canal",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "Webhook mensaje entrante": { "main": [[{ "node": "Agente inteligente (API)", "type": "main", "index": 0 }]] },
+    "Agente inteligente (API)": { "main": [[{ "node": "Responder al canal", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "America/Lima" },
+  "pinData": {}
+}
