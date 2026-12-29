@@ -196,6 +196,8 @@ def test_cn32_entrada_por_webhook_n8n(record_property):
     try:
         r = httpx.post(N8N, json={"mensaje": "Hola, ¿tienen webcams?", "nombre": NOMBRE_PRUEBA, "canal": "WhatsApp"},
                        timeout=180)
+    except httpx.ConnectError:
+        pytest.skip("n8n no está en ejecución (docker compose up -d)")  # igual que las demás de caja negra
     except Exception as e:
         pytest.fail(f"n8n no responde: {e}")
     datos = r.json()
